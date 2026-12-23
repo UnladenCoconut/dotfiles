@@ -82,7 +82,6 @@ layer-rule {
 }
 
 layer-rule {
-	
 }
 
 // Settings that influence how windows are positioned and sized.
@@ -287,8 +286,8 @@ window-rule {
     // since this is the default config, and we want no false positives.
     // You can get away with just app-id="wezterm" if you want.
     match app-id=r"^org\.wezfurlong\.wezterm$"
-    default-column-width {
-    }
+    //default-column-width {
+    //}
 }
 
 // Open the Firefox picture-in-picture player as floating by default.
@@ -632,7 +631,7 @@ environment {
 	QT_QPA_PLATFORMTHEME "qt6ct"
 }
 
-spawn-sh-at-startup "swaybg -i ~/.local/share/wallpapers/chrysanthemum.jpg"
+//spawn-sh-at-startup "swaybg -i ~/.local/share/wallpapers/chrysanthemum.jpg"
 output "HDMI-A-1" {
     mode "2560x1440@143.967"
 
