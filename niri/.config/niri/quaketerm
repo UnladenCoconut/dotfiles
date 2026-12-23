@@ -1,0 +1,48 @@
+#!/bin/sh
+# Toggle a drop-down WezTerm window in niri
+
+APP_ID="quaketerm"
+HIDDEN_WORKSPACE="99"
+
+window_id() {
+    niri msg -j windows |
+        jq --arg app "$APP_ID" 'first(.[] | select(.app_id == $app) | .id)'
+}
+
+focused_window_id() {
+    niri msg -j windows | jq '.[] | select(.is_focused) | .id'
+}
+
+current_workspace() {
+    niri msg -j workspaces | jq '.[] | select(.is_focused) | .idx'
+}
+
+move_to_workspace() {
+    niri msg action move-window-to-workspace --window-id "$id" --focus false "$1"
+}
+
+id=$(window_id)
+
+if [ -z "$id" ]; then
+    # Not running yet: start it, wait up to 5 seconds, then size it
+    wezterm start --always-new-process --class "$APP_ID" &
+
+    for _ in $(seq 50); do
+        id=$(window_id)
+        [ -n "$id" ] && break
+        sleep 0.1
+    done
+    [ -n "$id" ] || exit 1
+
+    niri msg action set-window-width --id "$id" "100%"
+    niri msg action set-window-height --id "$id" "50%"
+
+elif [ "$id" = "$(focused_window_id)" ]; then
+    # Open and focused: hide it
+    move_to_workspace "$HIDDEN_WORKSPACE"
+
+else
+    # Hidden or unfocused: bring it here
+    move_to_workspace "$(current_workspace)"
+    niri msg action focus-window --id "$id"
+fi
