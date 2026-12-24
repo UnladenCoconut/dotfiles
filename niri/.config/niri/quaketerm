@@ -3,6 +3,28 @@
 
 APP_ID="quaketerm"
 HIDDEN_WORKSPACE="99"
+MAX_TOGGLE="0"
+
+usage() {
+    echo "Usage: ${0##*/} [-m|--max-toggle]"
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -m|--max-toggle) MAX_TOGGLE="1" ;;
+        -h|--help) usage; exit 0 ;;
+        *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
+    esac
+    shift
+done
+
+is_maximised() {
+    win_h=$(niri msg -j windows |
+        jq --argjson id "$id" '.[] | select(.id == $id) | .layout.window_size[1]')
+    out_h=$(niri msg -j focused-output | jq '.logical.height')
+    # Over 75% of the screen counts as maximised (bars and gaps stop it reaching 100%)
+    [ $((win_h * 4)) -gt $((out_h * 3)) ]
+}
 
 window_id() {
     niri msg -j windows |
@@ -36,6 +58,14 @@ if [ -z "$id" ]; then
 
     niri msg action set-window-width --id "$id" "100%"
     niri msg action set-window-height --id "$id" "50%"
+
+elif [ "$id" = "$(focused_window_id)" ] && [ "$MAX_TOGGLE" = "1" ]; then
+    # Open and focused with --max-toggle: switch between 50% and 100%
+    if is_maximised; then
+        niri msg action set-window-height --id "$id" "50%"
+    else
+        niri msg action set-window-height --id "$id" "100%"
+    fi
 
 elif [ "$id" = "$(focused_window_id)" ]; then
     # Open and focused: hide it
