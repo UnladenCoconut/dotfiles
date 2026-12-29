@@ -341,9 +341,9 @@ window-rule {
 
 binds {
 
-		//quake term keybind
-		Mod+F12 { spawn "sh" "-c" "~/.config/niri/quaketerm"; }
-        Mod+F11 { spawn "sh" "-c" "~/.config/niri/quaketerm -m"; }
+    //quake term keybind
+    Mod+F12 { spawn "sh" "-c" "~/.config/niri/quaketerm"; }
+    Mod+F11 { spawn "sh" "-c" "~/.config/niri/quaketerm -m"; }
     
     // Keys consist of modifiers separated by + signs, followed by an XKB key name
     // in the end. To find an XKB name for a particular key, you may use a program
@@ -361,6 +361,11 @@ binds {
 
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+T hotkey-overlay-title="Open a Terminal" { spawn "wezterm"; }
+
+    Super {
+        release { spawn-sh "noctalia msg panel-toggle launcher"; }
+    }
+    
     Super+L hotkey-overlay-title="Lock the Screen" { spawn-sh "noctalia msg session lock"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
@@ -628,7 +633,6 @@ binds {
     // Powers off the monitors. To turn them back on, do any input like
     // moving the mouse or pressing any other key.
     Mod+Shift+P { power-off-monitors; }
-    Mod+Shift+Space repeat=false { spawn-sh "noctalia msg panel-toggle launcher"; }
 }
 output "eDP-1" {
     mode "1920x1080@60.049"
@@ -654,7 +658,6 @@ output "HDMI-A-1" {
     position x=1920 y=-637
 }
 
-spawn-sh-at-startup "keyd bind 'leftmeta = overload(meta, macro(leftmeta+leftshift+space))'"
 spawn-at-startup "wl-clip-persist -c regular"
 spawn-sh-at-startup "noctalia"
 spawn-sh-at-startup "systemctl start --user thunar"
