@@ -36,11 +36,20 @@ focused_window_id() {
 }
 
 current_workspace() {
-    niri msg -j workspaces | jq '.[] | select(.is_focused) | .idx'
+    niri msg -j workspaces | jq '.[] | select(.is_focused) | .id'
 }
 
+# Last workspace on the focused monitor (always an empty one)
+hidden_workspace() {
+    niri msg -j workspaces |
+        jq '(.[] | select(.is_focused) | .output) as $out
+            | map(select(.output == $out)) | max_by(.idx) | .id'
+}
+
+# Moving by workspace ID, not index, skips niri's slide animation
 move_to_workspace() {
-    niri msg action move-window-to-workspace --window-id "$id" --focus false "$1"
+    printf '{"Action":{"MoveWindowToWorkspace":{"window_id":%s,"reference":{"Id":%s},"focus":false}}}\n' \
+        "$id" "$1" | niri msg raw-request >/dev/null
 }
 
 id=$(window_id)
@@ -68,11 +77,9 @@ elif [ "$id" = "$(focused_window_id)" ] && [ "$MAX_TOGGLE" = "1" ]; then
     fi
 
 elif [ "$id" = "$(focused_window_id)" ]; then
-    # Open and focused: hide it
-    move_to_workspace "$HIDDEN_WORKSPACE"
+    move_to_workspace "$(hidden_workspace)"
 
 else
-    # Hidden or unfocused: bring it here
     move_to_workspace "$(current_workspace)"
     niri msg action focus-window --id "$id"
 fi
