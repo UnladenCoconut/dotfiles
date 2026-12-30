@@ -658,7 +658,7 @@ output "HDMI-A-1" {
     position x=1920 y=-637
 }
 
-spawn-at-startup "wl-clip-persist -c regular"
+spawn-at-startup "wl-clip-persist" "-c" "regular"
 spawn-sh-at-startup "noctalia"
 spawn-sh-at-startup "systemctl start --user thunar"
 spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
